@@ -2,12 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Job Filler">
   <title>Job Application Auto-Filler</title>
-  <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#667eea">
   <style>
     * {
@@ -16,49 +15,38 @@
       box-sizing: border-box;
     }
 
-    html, body {
+    html {
       width: 100%;
-      height: 100%;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      height: auto;
     }
 
     body {
+      width: 100%;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       overflow-x: hidden;
-      position: fixed;
-      overflow-y: auto;
-      -webkit-user-select: none;
-      user-select: none;
-      padding-top: max(env(safe-area-inset-top), 10px);
+      overflow-y: scroll;
+      -webkit-overflow-scrolling: touch;
+      padding: 0;
+      margin: 0;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
     }
 
-    body * {
-      -webkit-user-select: text;
-      user-select: text;
-      -webkit-touch-callout: none;
-    }
-
-    .safe-area {
-      max-width: 500px;
-      margin: 0 auto;
-      padding: 10px 15px;
-    }
-
-    .container {
-      background: white;
-      border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-    }
-
     .header {
       text-align: center;
       color: white;
-      margin-bottom: 20px;
+      padding: 20px 15px;
+      flex-shrink: 0;
     }
 
     .header h1 {
@@ -72,6 +60,14 @@
       opacity: 0.9;
     }
 
+    .content {
+      flex: 1;
+      padding: 0 15px 20px;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
     .tabs {
       display: flex;
       gap: 8px;
@@ -79,6 +75,7 @@
       background: #f0f0f0;
       padding: 4px;
       border-radius: 10px;
+      flex-shrink: 0;
     }
 
     .tab-btn {
@@ -89,15 +86,25 @@
       cursor: pointer;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 14px;
+      font-size: 12px;
       transition: all 0.3s;
       color: #666;
+      -webkit-appearance: none;
+      appearance: none;
     }
 
     .tab-btn.active {
       background: white;
       color: #667eea;
       box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
     }
 
     .tab-content {
@@ -187,7 +194,6 @@
 
     .btn-clear:active {
       background: #e0e0e0;
-      transform: scale(0.98);
     }
 
     .btn-copy {
@@ -199,7 +205,6 @@
 
     .btn-copy:active {
       background: #20c997;
-      transform: scale(0.98);
     }
 
     .status-message {
@@ -218,13 +223,6 @@
       display: block;
     }
 
-    .status-message.error {
-      background: #f8d7da;
-      color: #721c24;
-      border: 1px solid #f5c6cb;
-      display: block;
-    }
-
     .info-box {
       background: #f0f0f0;
       padding: 15px;
@@ -233,10 +231,6 @@
       font-size: 13px;
       line-height: 1.6;
       color: #333;
-    }
-
-    .info-box strong {
-      color: #667eea;
     }
 
     .preview-box {
@@ -252,8 +246,22 @@
       word-break: break-word;
     }
 
-    .preview-box strong {
-      color: #667eea;
+    .copy-button {
+      background: #667eea;
+      color: white;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 10px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .copy-button:active {
+      background: #5568d3;
     }
 
     .field-count {
@@ -272,10 +280,14 @@
       display: block;
     }
 
-    .hint {
-      font-size: 12px;
-      color: #999;
-      margin-top: 5px;
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .step {
@@ -296,26 +308,6 @@
       font-size: 14px;
     }
 
-    .step-content {
-      display: inline-block;
-      font-size: 14px;
-      color: #333;
-      margin-top: 5px;
-    }
-
-    .step-content p {
-      margin-bottom: 8px;
-    }
-
-    .step-content code {
-      background: #f0f0f0;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-family: monospace;
-      font-size: 12px;
-      color: #667eea;
-    }
-
     .toggle-group {
       display: flex;
       align-items: center;
@@ -334,6 +326,8 @@
       border-radius: 15px;
       cursor: pointer;
       transition: background 0.3s;
+      border: none;
+      padding: 0;
     }
 
     .toggle-switch.active {
@@ -363,273 +357,208 @@
       font-weight: 500;
     }
 
-    @media (max-width: 480px) {
-      .container {
-        border-radius: 15px;
-        padding: 15px;
-      }
-
-      .header h1 {
-        font-size: 24px;
-      }
-
-      input, textarea, button {
-        font-size: 16px;
-      }
-    }
-
-    .section-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: #333;
-      margin-bottom: 15px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .copy-button {
-      background: #667eea;
-      color: white;
-      padding: 10px 15px;
-      border: none;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-left: 10px;
-    }
-
-    .copy-button:active {
-      background: #5568d3;
+    .spacer {
+      height: 40px;
     }
   </style>
 </head>
 <body>
-  <div class="safe-area">
+  <div class="app-wrapper">
     <div class="header">
       <h1>💼 Job Filler</h1>
       <p>Auto-fill your job applications</p>
     </div>
 
-    <div class="container">
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="profile">Profile</button>
-        <button class="tab-btn" data-tab="copy">Copy Info</button>
-        <button class="tab-btn" data-tab="settings">Settings</button>
-        <button class="tab-btn" data-tab="help">Help</button>
+    <div class="content">
+      <div class="container">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="profile">Profile</button>
+          <button class="tab-btn" data-tab="copy">Copy</button>
+          <button class="tab-btn" data-tab="settings">Settings</button>
+          <button class="tab-btn" data-tab="help">Help</button>
+        </div>
       </div>
 
       <!-- Profile Tab -->
       <div id="profile" class="tab-content active">
-        <div id="statusMessage" class="status-message"></div>
+        <div class="container">
+          <div id="statusMessage" class="status-message"></div>
 
-        <div class="form-group">
-          <label>First Name *</label>
-          <input type="text" id="firstName" placeholder="John">
-        </div>
-
-        <div class="form-group">
-          <label>Last Name *</label>
-          <input type="text" id="lastName" placeholder="Doe">
-        </div>
-
-        <div class="form-group">
-          <label>Email *</label>
-          <input type="email" id="email" placeholder="john@example.com">
-        </div>
-
-        <div class="form-group">
-          <label>Phone</label>
-          <input type="tel" id="phone" placeholder="+1 (555) 123-4567">
-        </div>
-
-        <div class="form-group">
-          <label>City</label>
-          <input type="text" id="city" placeholder="New York">
-        </div>
-
-        <div class="form-group">
-          <label>State/Province</label>
-          <input type="text" id="state" placeholder="NY">
-        </div>
-
-        <div class="form-group">
-          <label>Country</label>
-          <input type="text" id="country" placeholder="United States">
-        </div>
-
-        <div class="form-group">
-          <label>LinkedIn URL</label>
-          <input type="text" id="linkedin" placeholder="https://linkedin.com/in/johndoe">
-        </div>
-
-        <div class="form-group">
-          <label>Portfolio/Website</label>
-          <input type="text" id="portfolio" placeholder="https://johndoe.com">
-        </div>
-
-        <div class="button-group">
-          <button class="btn-save" id="saveBtn">💾 Save Profile</button>
-          <button class="btn-clear" id="clearBtn">Clear</button>
-        </div>
-      </div>
-
-      <!-- Copy Info Tab -->
-      <div id="copy" class="tab-content">
-        <div class="section-title">📋 Your Contact Info</div>
-        
-        <div class="preview-box" id="previewBox">
-          Click "Save Profile" first to see your info here
-        </div>
-
-        <button class="btn-copy" id="copyAllBtn">📋 Copy All Info</button>
-
-        <div class="info-box">
-          <strong>How to use on job sites:</strong><br>
-          1. Open a job application form<br>
-          2. Tap the first field (name, email, etc)<br>
-          3. Long press and select "Paste"<br>
-          4. Repeat for other fields<br>
-          5. Or copy individual fields below
-        </div>
-
-        <div style="margin-top: 20px;">
-          <div class="section-title">Individual Fields</div>
-          
           <div class="form-group">
-            <label>Full Name</label>
-            <div class="preview-box" id="fullNamePreview">-</div>
-            <button class="copy-button" onclick="copyField('fullName')">Copy</button>
+            <label>First Name</label>
+            <input type="text" id="firstName" placeholder="John">
+          </div>
+
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" id="lastName" placeholder="Doe">
           </div>
 
           <div class="form-group">
             <label>Email</label>
-            <div class="preview-box" id="emailPreview">-</div>
-            <button class="copy-button" onclick="copyField('email')">Copy</button>
+            <input type="email" id="email" placeholder="john@example.com">
           </div>
 
           <div class="form-group">
             <label>Phone</label>
-            <div class="preview-box" id="phonePreview">-</div>
-            <button class="copy-button" onclick="copyField('phone')">Copy</button>
+            <input type="tel" id="phone" placeholder="+1 (555) 123-4567">
           </div>
 
           <div class="form-group">
-            <label>Full Address</label>
-            <div class="preview-box" id="addressPreview">-</div>
-            <button class="copy-button" onclick="copyField('address')">Copy</button>
+            <label>City</label>
+            <input type="text" id="city" placeholder="New York">
           </div>
 
           <div class="form-group">
-            <label>LinkedIn</label>
-            <div class="preview-box" id="linkedinPreview">-</div>
-            <button class="copy-button" onclick="copyField('linkedin')">Copy</button>
+            <label>State</label>
+            <input type="text" id="state" placeholder="NY">
+          </div>
+
+          <div class="form-group">
+            <label>Country</label>
+            <input type="text" id="country" placeholder="United States">
+          </div>
+
+          <div class="form-group">
+            <label>LinkedIn URL</label>
+            <input type="text" id="linkedin" placeholder="https://linkedin.com/in/johndoe">
           </div>
 
           <div class="form-group">
             <label>Portfolio</label>
-            <div class="preview-box" id="portfolioPreview">-</div>
-            <button class="copy-button" onclick="copyField('portfolio')">Copy</button>
+            <input type="text" id="portfolio" placeholder="https://johndoe.com">
+          </div>
+
+          <div class="button-group">
+            <button class="btn-save" id="saveBtn">💾 Save</button>
+            <button class="btn-clear" id="clearBtn">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copy Tab -->
+      <div id="copy" class="tab-content">
+        <div class="container">
+          <div class="section-title">📋 Your Info</div>
+          
+          <div class="preview-box" id="previewBox">
+            Click "Save Profile" first
+          </div>
+
+          <button class="btn-copy" id="copyAllBtn">📋 Copy All</button>
+
+          <div style="margin-top: 20px;">
+            <div class="section-title">Individual Fields</div>
+            
+            <div class="form-group">
+              <label>Full Name</label>
+              <div class="preview-box" id="fullNamePreview">-</div>
+              <button class="copy-button" onclick="copyField('fullName')">Copy</button>
+            </div>
+
+            <div class="form-group">
+              <label>Email</label>
+              <div class="preview-box" id="emailPreview">-</div>
+              <button class="copy-button" onclick="copyField('email')">Copy</button>
+            </div>
+
+            <div class="form-group">
+              <label>Phone</label>
+              <div class="preview-box" id="phonePreview">-</div>
+              <button class="copy-button" onclick="copyField('phone')">Copy</button>
+            </div>
+
+            <div class="form-group">
+              <label>Full Address</label>
+              <div class="preview-box" id="addressPreview">-</div>
+              <button class="copy-button" onclick="copyField('address')">Copy</button>
+            </div>
+
+            <div class="form-group">
+              <label>LinkedIn</label>
+              <div class="preview-box" id="linkedinPreview">-</div>
+              <button class="copy-button" onclick="copyField('linkedin')">Copy</button>
+            </div>
+
+            <div class="form-group">
+              <label>Portfolio</label>
+              <div class="preview-box" id="portfolioPreview">-</div>
+              <button class="copy-button" onclick="copyField('portfolio')">Copy</button>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Settings Tab -->
       <div id="settings" class="tab-content">
-        <div class="section-title">⚙️ Settings</div>
+        <div class="container">
+          <div class="section-title">⚙️ Settings</div>
 
-        <div class="field-count">
-          Profile fields saved: <strong id="fieldCount">0</strong>
-        </div>
+          <div class="field-count">
+            Fields saved: <strong id="fieldCount">0</strong>
+          </div>
 
-        <div class="section-title" style="margin-top: 20px;">📱 Show/Hide Fields</div>
+          <div class="section-title">📱 Show Fields</div>
 
-        <div class="toggle-group">
-          <div class="toggle-switch active" id="toggle-basic" onclick="toggleField(this)"></div>
-          <div class="toggle-label">Basic Info (Name, Email, Phone)</div>
-        </div>
+          <div class="toggle-group">
+            <button class="toggle-switch active" id="toggle-basic" onclick="toggleField(this)"></button>
+            <div class="toggle-label">Basic Info</div>
+          </div>
 
-        <div class="toggle-group">
-          <div class="toggle-switch active" id="toggle-address" onclick="toggleField(this)"></div>
-          <div class="toggle-label">Address (City, State, Country)</div>
-        </div>
+          <div class="toggle-group">
+            <button class="toggle-switch active" id="toggle-address" onclick="toggleField(this)"></button>
+            <div class="toggle-label">Address</div>
+          </div>
 
-        <div class="toggle-group">
-          <div class="toggle-switch active" id="toggle-urls" onclick="toggleField(this)"></div>
-          <div class="toggle-label">URLs (LinkedIn, Portfolio)</div>
-        </div>
-
-        <div class="info-box" style="margin-top: 20px;">
-          <strong>💡 Tip:</strong> Turn off fields you don't want to copy
+          <div class="toggle-group">
+            <button class="toggle-switch active" id="toggle-urls" onclick="toggleField(this)"></button>
+            <div class="toggle-label">URLs</div>
+          </div>
         </div>
       </div>
 
       <!-- Help Tab -->
       <div id="help" class="tab-content">
-        <div class="section-title">❓ How to Use</div>
+        <div class="container">
+          <div class="section-title">❓ How to Use</div>
 
-        <div class="step">
-          <span class="step-num">1</span>
-          <div class="step-content">
-            <strong>Save Your Profile</strong><br>
-            <p>Go to "Profile" tab and fill in your information (name, email, phone, location, etc.)</p>
-            <p>Tap "Save Profile" when done</p>
+          <div class="step">
+            <span class="step-num">1</span>
+            <div>Fill Profile tab and tap Save</div>
           </div>
-        </div>
 
-        <div class="step">
-          <span class="step-num">2</span>
-          <div class="step-content">
-            <strong>Open Job Application</strong><br>
-            <p>Go to LinkedIn, Indeed, Glassdoor, or any job site</p>
-            <p>Start filling out the application form</p>
+          <div class="step">
+            <span class="step-num">2</span>
+            <div>Go to "Copy" tab</div>
           </div>
-        </div>
 
-        <div class="step">
-          <span class="step-num">3</span>
-          <div class="step-content">
-            <strong>Copy Your Info</strong><br>
-            <p>Go to "Copy Info" tab in this app</p>
-            <p>Tap "📋 Copy All Info" or copy individual fields</p>
+          <div class="step">
+            <span class="step-num">3</span>
+            <div>Tap "Copy All" or copy individual fields</div>
           </div>
-        </div>
 
-        <div class="step">
-          <span class="step-num">4</span>
-          <div class="step-content">
-            <strong>Paste Into Form</strong><br>
-            <p>In the job application:</p>
-            <p>• Tap a text field<br>
-            • Long press → Select "Paste"<br>
-            • Or use 2-finger tap to paste</p>
+          <div class="step">
+            <span class="step-num">4</span>
+            <div>Go to job application form</div>
           </div>
-        </div>
 
-        <div class="step">
-          <span class="step-num">5</span>
-          <div class="step-content">
-            <strong>Submit Application</strong><br>
-            <p>Review all fields are correct</p>
-            <p>Tap Submit button on job site</p>
+          <div class="step">
+            <span class="step-num">5</span>
+            <div>Tap field → Long press → Paste</div>
           </div>
-        </div>
 
-        <div class="info-box" style="margin-top: 20px;">
-          <strong>✅ Supported Job Sites:</strong><br>
-          • LinkedIn Jobs<br>
-          • Indeed<br>
-          • Glassdoor<br>
-          • AngelList<br>
-          • Most other job boards
-        </div>
+          <div class="info-box" style="margin-top: 20px;">
+            <strong>Supported Sites:</strong><br>
+            LinkedIn • Indeed • Glassdoor • AngelList • Most job boards
+          </div>
 
-        <div class="info-box">
-          <strong>🔒 Privacy:</strong><br>
-          All data stays on your phone. Nothing is sent to any server.
+          <div class="info-box">
+            <strong>🔒 Your data stays on your phone - 100% private!</strong>
+          </div>
         </div>
       </div>
+
+      <div class="spacer"></div>
     </div>
   </div>
 
@@ -655,11 +584,10 @@
       });
     });
 
-    // Load profile data
+    // Load profile
     function loadProfile() {
       if (localStorage.getItem('jobFillerProfile')) {
         const profile = JSON.parse(localStorage.getItem('jobFillerProfile'));
-        
         document.getElementById('firstName').value = profile.firstName || '';
         document.getElementById('lastName').value = profile.lastName || '';
         document.getElementById('email').value = profile.email || '';
@@ -673,7 +601,7 @@
       updateFieldCount();
     }
 
-    // Save profile data
+    // Save profile
     document.getElementById('saveBtn').addEventListener('click', () => {
       const profile = {
         firstName: document.getElementById('firstName').value,
@@ -688,18 +616,18 @@
       };
       
       localStorage.setItem('jobFillerProfile', JSON.stringify(profile));
-      showStatus('✓ Profile saved!', 'success');
+      showStatus('✓ Saved!', 'success');
       updateFieldCount();
     });
 
-    // Clear data
+    // Clear
     document.getElementById('clearBtn').addEventListener('click', () => {
-      if (confirm('Clear all data?')) {
-        document.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"]').forEach(field => {
+      if (confirm('Clear all?')) {
+        document.querySelectorAll('input').forEach(field => {
           field.value = '';
         });
         localStorage.removeItem('jobFillerProfile');
-        showStatus('✓ All data cleared!', 'success');
+        showStatus('✓ Cleared!', 'success');
         updateFieldCount();
       }
     });
@@ -709,13 +637,12 @@
       const statusEl = document.getElementById('statusMessage');
       statusEl.textContent = message;
       statusEl.className = `status-message ${type}`;
-      
       setTimeout(() => {
         statusEl.className = 'status-message';
       }, 2000);
     }
 
-    // Update field count
+    // Update count
     function updateFieldCount() {
       if (localStorage.getItem('jobFillerProfile')) {
         const profile = JSON.parse(localStorage.getItem('jobFillerProfile'));
@@ -727,7 +654,7 @@
     // Update preview
     function updatePreview() {
       if (!localStorage.getItem('jobFillerProfile')) {
-        document.getElementById('previewBox').textContent = 'Save your profile first!';
+        document.getElementById('previewBox').textContent = 'Save profile first!';
         return;
       }
 
@@ -736,16 +663,15 @@
       const address = `${profile.city}, ${profile.state}, ${profile.country}`.replace(/^,?\s*/, '').replace(/,?\s*$/, '');
 
       let preview = '';
-      if (fullName) preview += `<strong>Name:</strong> ${fullName}\n`;
-      if (profile.email) preview += `<strong>Email:</strong> ${profile.email}\n`;
-      if (profile.phone) preview += `<strong>Phone:</strong> ${profile.phone}\n`;
-      if (address) preview += `<strong>Address:</strong> ${address}\n`;
-      if (profile.linkedin) preview += `<strong>LinkedIn:</strong> ${profile.linkedin}\n`;
-      if (profile.portfolio) preview += `<strong>Portfolio:</strong> ${profile.portfolio}`;
+      if (fullName) preview += `Name: ${fullName}\n`;
+      if (profile.email) preview += `Email: ${profile.email}\n`;
+      if (profile.phone) preview += `Phone: ${profile.phone}\n`;
+      if (address) preview += `Address: ${address}\n`;
+      if (profile.linkedin) preview += `LinkedIn: ${profile.linkedin}\n`;
+      if (profile.portfolio) preview += `Portfolio: ${profile.portfolio}`;
 
-      document.getElementById('previewBox').innerHTML = preview.replace(/\n/g, '<br>') || 'No data saved';
+      document.getElementById('previewBox').textContent = preview || 'No data';
 
-      // Update individual fields
       document.getElementById('fullNamePreview').textContent = fullName || '-';
       document.getElementById('emailPreview').textContent = profile.email || '-';
       document.getElementById('phonePreview').textContent = profile.phone || '-';
@@ -754,10 +680,10 @@
       document.getElementById('portfolioPreview').textContent = profile.portfolio || '-';
     }
 
-    // Copy functions
+    // Copy
     document.getElementById('copyAllBtn').addEventListener('click', () => {
       if (!localStorage.getItem('jobFillerProfile')) {
-        showStatus('❌ Save profile first!', 'error');
+        showStatus('Save profile first!', 'success');
         return;
       }
 
@@ -780,7 +706,7 @@
 
     function copyField(field) {
       if (!localStorage.getItem('jobFillerProfile')) {
-        showStatus('❌ Save profile first!', 'error');
+        showStatus('Save profile first!', 'success');
         return;
       }
 
@@ -799,7 +725,7 @@
       }
 
       if (!text) {
-        showStatus('❌ Field is empty!', 'error');
+        showStatus('Field empty!', 'success');
         return;
       }
 
@@ -808,12 +734,10 @@
       });
     }
 
-    // Toggle switch
     function toggleField(el) {
       el.classList.toggle('active');
     }
 
-    // Load on startup
     loadProfile();
   </script>
 </body>
